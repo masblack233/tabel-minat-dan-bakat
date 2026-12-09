@@ -1,0 +1,326 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Peta Minat dan Bakat</title>
+<meta name="claude:search" content="Slide interaktif berbahasa Indonesia untuk memetakan minat dan bakat. Peserta memilih kegiatan yang disukai dan bisa dilakukan di tabel asosiasi, lalu melihat hasilnya di slide berikutnya beserta rekap kelompok. Berbasis enam bidang minat RIASEC.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: deck horizontal satu layar; tiap slide menggulir sendiri bila isinya panjang */
+:root{
+  --bg:#f2f4fb; --surface:#ffffff; --ink:#151c36; --muted:#545d7a; --line:#d6dbeb;
+  --accent:#3140b8; --on-accent:#ffffff;
+  --suka:#b0215c; --suka-soft:#fbe7ef; --bisa:#0a6b63; --bisa-soft:#e0f2ef;
+  --display:"Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif;
+  --body:"Plus Jakarta Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10142a; --surface:#181e3a; --ink:#eef0fb; --muted:#a9b0cf; --line:#2d355c;
+  --accent:#9aa6ff; --on-accent:#10142a;
+  --suka:#ff90bc; --suka-soft:#3a1c30; --bisa:#62d8c9; --bisa-soft:#12363a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10142a; --surface:#181e3a; --ink:#eef0fb; --muted:#a9b0cf; --line:#2d355c;
+  --accent:#9aa6ff; --on-accent:#10142a;
+  --suka:#ff90bc; --suka-soft:#3a1c30; --bisa:#62d8c9; --bisa-soft:#12363a; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.5 var(--body);display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,6vw,4rem);font-weight:800}
+h2{font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:800}
+h3{font-size:1.15rem;font-weight:600}
+p{margin:0;max-width:65ch}
+.muted{color:var(--muted)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface);padding:8px 16px;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+footer.bar{border-top:1px solid var(--line);background:var(--surface)}
+.step{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;text-align:center;font-size:.9rem}
+
+#deck{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slide{flex:0 0 100%;min-width:0;height:100%;overflow-y:auto;scroll-snap-align:start;display:flex;flex-direction:column;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{width:100%;max-width:1040px;margin:auto;display:flex;flex-direction:column;gap:14px}
+
+.legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{padding:6px 12px;border-radius:99px;font-weight:700;font-size:.92rem;font-variant-numeric:tabular-nums}
+.chip.s{background:var(--suka-soft);color:var(--suka)}
+.chip.b{background:var(--bisa-soft);color:var(--bisa)}
+label{font-weight:700;display:flex;flex-direction:column;gap:6px;max-width:320px}
+input{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line)}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{font-size:.85rem;color:var(--muted);font-weight:700}
+td.pick,th.pick{width:76px;text-align:center}
+.tog{width:100%;padding:6px 4px;font-size:.85rem;color:var(--muted)}
+.tog.s[aria-pressed="true"]{background:var(--suka);border-color:var(--suka);color:var(--surface)}
+.tog.b[aria-pressed="true"]{background:var(--bisa);border-color:var(--bisa);color:var(--surface)}
+#warn{font-weight:700;color:var(--suka)}
+
+.result td,.result th{vertical-align:top;padding:12px}
+.result{table-layout:fixed}
+.result ul{margin:0;padding-left:18px}
+@media (max-width:640px){
+  .result thead{display:none}
+  .result,.result tbody,.result tr,.result td{display:block;width:100%}
+  .result td::before{content:attr(data-label);display:block;font-weight:700;color:var(--muted);margin-bottom:4px}
+}
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.area{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.num{text-align:center;font-variant-numeric:tabular-nums;width:110px;font-weight:700}
+th.num{font-size:.85rem}
+.note{font-size:.88rem;color:var(--muted)}
+</style>
+
+<header class="bar">
+  <strong>Peta Minat dan Bakat</strong>
+  <button id="full" type="button">Layar penuh</button>
+</header>
+
+<main id="deck">
+  <section class="slide" aria-label="Petunjuk">
+    <div class="wrap">
+      <h1>Apa yang kamu suka, dan apa yang kamu bisa?</h1>
+      <p>Di slide berikutnya ada 12 kegiatan. Tandai paling banyak 5 di tiap kolom. Tidak ada jawaban benar atau salah.</p>
+      <div class="legend">
+        <span class="chip s">Suka: saya menikmatinya</span>
+        <span class="chip b">Bisa: saya cukup mampu</span>
+      </div>
+      <label for="nama">Nama panggilan (boleh dikosongkan)
+        <input id="nama" maxlength="30" autocomplete="off">
+      </label>
+      <div class="row"><button class="primary" type="button" data-go="1">Mulai memilih</button></div>
+      <p id="saved" class="muted" role="status"></p>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Tabel asosiasi">
+    <div class="wrap">
+      <h2>Tabel asosiasi: pilih kegiatanmu</h2>
+      <div class="legend">
+        <span class="chip s" id="countS"></span>
+        <span class="chip b" id="countB"></span>
+        <span id="warn" role="status"></span>
+      </div>
+      <div class="grid" id="tables"></div>
+      <div class="row"><button class="primary" type="button" data-go="2">Lihat hasil saya</button></div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="Hasil pilihan">
+    <div class="wrap" id="hasil"></div>
+  </section>
+
+  <section class="slide" aria-label="Rekap kelompok">
+    <div class="wrap">
+      <h2>Rekap kelompok</h2>
+      <p class="muted" id="total"></p>
+      <table id="rekap"></table>
+      <p class="note">Rekap hanya tersimpan di perangkat ini. Pilihan dari HP lain tidak ikut terhitung.</p>
+      <div class="row"><button type="button" id="hapus">Hapus rekap</button></div>
+    </div>
+  </section>
+</main>
+
+<footer class="bar">
+  <button type="button" id="prev">Sebelumnya</button>
+  <span class="step" id="step"></span>
+  <button type="button" id="next">Berikutnya</button>
+</footer>
+
+<script>
+(function(){
+const AREAS={
+  R:{nama:'Praktik dan Teknik',kode:'Realistic',desc:'Senang bekerja dengan tangan, alat, atau alam.',coba:'robotik, kriya, bengkel, berkebun'},
+  I:{nama:'Sains dan Analisis',kode:'Investigative',desc:'Senang mencari tahu dan memecahkan masalah.',coba:'klub sains, matematika, coding, penelitian kecil'},
+  A:{nama:'Seni dan Kreasi',kode:'Artistic',desc:'Senang mencipta dan mengekspresikan ide.',coba:'desain, musik, teater, menulis, video'},
+  S:{nama:'Sosial dan Membantu',kode:'Social',desc:'Senang mendampingi, mengajar, dan menolong.',coba:'relawan, PMR, tutor sebaya'},
+  E:{nama:'Kepemimpinan dan Usaha',kode:'Enterprising',desc:'Senang memimpin, meyakinkan, dan memulai sesuatu.',coba:'organisasi, debat, usaha kecil, panitia acara'},
+  C:{nama:'Keteraturan dan Data',kode:'Conventional',desc:'Senang menata hal dengan teliti dan sistematis.',coba:'sekretaris atau bendahara, pengolahan data, arsip'}
+};
+const ITEMS=[
+  ['R','Merakit atau memperbaiki barang'],
+  ['A','Menggambar, mendesain, atau membuat video'],
+  ['S','Mengajari teman sampai paham'],
+  ['C','Merapikan catatan, data, atau jadwal'],
+  ['I','Mencari tahu cara kerja sesuatu'],
+  ['E','Memimpin kelompok atau mengatur acara'],
+  ['S','Mendengarkan dan membantu orang bermasalah'],
+  ['I','Memecahkan soal logika atau angka'],
+  ['E','Meyakinkan orang atau menjual sesuatu'],
+  ['R','Berkebun, merawat hewan, atau kerja lapangan'],
+  ['C','Mengerjakan tugas teliti dengan langkah jelas'],
+  ['A','Bermain musik, menulis cerita, atau tampil']
+];
+const MAX=5, KEY='petaMinatBakat.rekap', TITLES=['Petunjuk','Pilih','Hasil','Rekap'];
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const sel={s:new Set(),b:new Set()};
+let data=[];
+try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))data=d.filter(x=>x&&Array.isArray(x.s)&&Array.isArray(x.b))}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+
+/* tabel pilihan */
+[[0,6],[6,12]].forEach(([a,z])=>{
+  const t=el('table'),h=t.createTHead().insertRow();
+  h.append(el('th','Kegiatan'),el('th','Suka','pick'),el('th','Bisa','pick'));
+  const body=t.createTBody();
+  for(let i=a;i<z;i++){
+    const r=body.insertRow();r.append(el('td',ITEMS[i][1]));
+    ['s','b'].forEach(k=>{
+      const td=el('td',null,'pick'),btn=el('button','Pilih','tog '+k);
+      btn.type='button';btn.dataset.i=i;btn.dataset.k=k;
+      btn.setAttribute('aria-label',(k==='s'?'Suka: ':'Bisa: ')+ITEMS[i][1]);
+      btn.onclick=()=>toggle(k,i);
+      td.append(btn);r.append(td);
+    });
+  }
+  $('tables').append(t);
+});
+
+function toggle(k,i){
+  $('warn').textContent='';
+  if(sel[k].has(i))sel[k].delete(i);
+  else if(sel[k].size<MAX)sel[k].add(i);
+  else $('warn').textContent='Kolom '+(k==='s'?'Suka':'Bisa')+' sudah '+MAX+'. Lepas satu dulu.';
+  render();
+}
+
+function render(){
+  document.querySelectorAll('.tog').forEach(b=>{
+    const on=sel[b.dataset.k].has(+b.dataset.i);
+    b.setAttribute('aria-pressed',on);b.textContent=on?'✓':'Pilih';
+  });
+  $('countS').textContent='Suka '+sel.s.size+' dari '+MAX;
+  $('countB').textContent='Bisa '+sel.b.size+' dari '+MAX;
+  renderHasil();renderRekap();
+}
+
+function renderHasil(){
+  const box=$('hasil');box.replaceChildren();
+  const nama=$('nama').value.trim();
+  box.append(el('h2',nama?'Hasil pilihan '+nama:'Hasil pilihanmu'));
+  if(!sel.s.size&&!sel.b.size){
+    box.append(el('p','Belum ada pilihan. Tandai kegiatan di tabel dulu.'));
+    const b=el('button','Ke tabel pilihan','primary');b.type='button';b.onclick=()=>go(1);
+    const r=el('div',null,'row');r.append(b);box.append(r);return;
+  }
+  const all=[...ITEMS.keys()];
+  const cols=[
+    ['Suka dan bisa','Modal utama, kembangkan',all.filter(i=>sel.s.has(i)&&sel.b.has(i))],
+    ['Suka, belum bisa','Layak dilatih',all.filter(i=>sel.s.has(i)&&!sel.b.has(i))],
+    ['Bisa, kurang suka','Keterampilan cadangan',all.filter(i=>!sel.s.has(i)&&sel.b.has(i))]
+  ];
+  const t=el('table',null,'result'),h=t.createTHead().insertRow(),r=t.createTBody().insertRow();
+  cols.forEach(([judul,arti,list])=>{
+    const th=el('th');th.append(el('div',judul),el('div',arti));h.append(th);
+    const td=el('td');td.dataset.label=judul+' ('+arti.toLowerCase()+')';
+    if(list.length){const u=el('ul');list.forEach(i=>u.append(el('li',ITEMS[i][1])));td.append(u)}
+    else td.append(el('span','Tidak ada','muted'));
+    r.append(td);
+  });
+  box.append(t);
+
+  const score={};Object.keys(AREAS).forEach(k=>score[k]=0);
+  [sel.s,sel.b].forEach(set=>set.forEach(i=>score[ITEMS[i][0]]++));
+  const best=Math.max(...Object.values(score));
+  const top=Object.keys(score).filter(k=>score[k]===best);
+  if(top.length>3){
+    box.append(el('p','Pilihanmu tersebar rata, jadi belum ada bidang yang menonjol. Coba pilih ulang hanya yang paling kuat.'));
+  }else{
+    box.append(el('h3',top.length>1?'Bidang yang paling menonjol (seimbang)':'Bidang yang paling menonjol'));
+    const g=el('div',null,'areas');
+    top.forEach(k=>{
+      const a=AREAS[k],c=el('div',null,'area');
+      c.append(el('h3',a.nama),el('span',a.kode+', '+best+' dari 4 tanda','note'),el('p',a.desc),el('p','Bisa dicoba: '+a.coba+'.'));
+      g.append(c);
+    });
+    box.append(g);
+  }
+  box.append(el('p','Ini bahan refleksi, bukan tes psikologi. Kolom Bisa adalah penilaian diri sendiri.','note'));
+  const row=el('div',null,'row'),save=el('button','Simpan ke rekap, lanjut peserta berikutnya','primary');
+  save.type='button';save.onclick=simpan;row.append(save);box.append(row);
+}
+
+function simpan(){
+  data.push({s:[...sel.s],b:[...sel.b]});persist();
+  sel.s.clear();sel.b.clear();$('nama').value='';$('warn').textContent='';
+  $('saved').textContent='Tersimpan. Sudah '+data.length+' peserta. Giliran berikutnya.';
+  render();go(0);
+}
+
+function renderRekap(){
+  $('total').textContent=data.length?'Jumlah peserta yang memilih tiap bidang, dari '+data.length+' peserta tersimpan.':'Belum ada peserta tersimpan. Simpan hasil dari slide Hasil agar muncul di sini.';
+  const t=$('rekap');t.replaceChildren();
+  const h=t.createTHead().insertRow();
+  h.append(el('th','Bidang'),el('th','Suka','num'),el('th','Bisa','num'));
+  const body=t.createTBody();
+  Object.keys(AREAS).map(k=>{
+    const n=key=>data.filter(p=>p[key].some(i=>ITEMS[i]&&ITEMS[i][0]===k)).length;
+    return {k,s:n('s'),b:n('b')};
+  }).sort((x,y)=>(y.s+y.b)-(x.s+x.b)).forEach(x=>{
+    const r=body.insertRow();
+    r.append(el('td',AREAS[x.k].nama),el('td',x.s,'num'),el('td',x.b,'num'));
+  });
+  $('hapus').disabled=!data.length;
+}
+
+let armed=null;
+$('hapus').onclick=()=>{
+  const b=$('hapus');
+  if(!armed){b.textContent='Klik sekali lagi untuk menghapus';armed=setTimeout(()=>{armed=null;b.textContent='Hapus rekap'},4000);return}
+  clearTimeout(armed);armed=null;b.textContent='Hapus rekap';data=[];persist();$('saved').textContent='';render();
+};
+
+/* navigasi slide */
+const deck=$('deck'),slides=[...deck.children];
+let cur=0,target=null,timer;
+function mark(i){
+  cur=i;
+  slides.forEach((s,n)=>s.inert=n!==i);
+  $('step').textContent=(i+1)+' / '+slides.length+'  '+TITLES[i];
+  $('prev').disabled=i===0;$('next').disabled=i===slides.length-1;
+}
+function go(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  target=i;mark(i);slides[i].scrollTop=0;
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  deck.scrollTo({left:i*deck.clientWidth,behavior:calm?'auto':'smooth'});
+}
+deck.addEventListener('scroll',()=>{
+  clearTimeout(timer);
+  timer=setTimeout(()=>{target=null;mark(Math.round(deck.scrollLeft/deck.clientWidth))},120);
+});
+addEventListener('resize',()=>deck.scrollTo({left:cur*deck.clientWidth}));
+$('prev').onclick=()=>go(cur-1);
+$('next').onclick=()=>go(cur+1);
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}
+  if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}
+});
+$('nama').addEventListener('input',renderHasil);
+if(!document.documentElement.requestFullscreen)$('full').hidden=true;
+$('full').onclick=()=>{
+  const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+  if(p)p.catch(()=>{$('full').hidden=true});
+};
+
+function start(saved){
+  if(saved&&saved.s){saved.s.forEach(i=>sel.s.add(i));saved.b.forEach(i=>sel.b.add(i));$('nama').value=saved.nama||''}
+  render();mark(0);if(saved&&saved.cur)go(saved.cur);
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({s:[...sel.s],b:[...sel.b],nama:$('nama').value,cur}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+})();
+</script>
+
+</body></html>
